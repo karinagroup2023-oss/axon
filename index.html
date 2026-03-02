@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Axon — нейроассистент для предпринимателей</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0D14;
+    --accent: #00E5C3;
+    --accent2: #7B61FF;
+    --text: #E8EAF0;
+    --muted: #8A90A2;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(0,229,195,0.25);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #neural-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+
+  .wrapper { position: relative; z-index: 1; }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 5%;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, #ffffff, #00E5C3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1.5px;
+  }
+
+  .nav-badge {
+    font-size: 0.75rem;
+    word-break: keep-all;
+    background: rgba(0,229,195,0.12);
+    border: 1px solid rgba(0,229,195,0.3);
+    color: var(--accent);
+    padding: 5px 14px;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 90px 5% 70px;
+    gap: 28px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(123,97,255,0.12);
+    border: 1px solid rgba(123,97,255,0.35);
+    color: #a78bfa;
+    font-size: 0.8rem;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .hero-tag span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #a78bfa;
+    display: inline-block;
+    animation: blink 1.6s infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -1px;
+    max-width: 780px;
+    background: linear-gradient(135deg, #ffffff 30%, #00E5C3 70%, #7B61FF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.2vw, 1.2rem);
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .cta-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+  .btn-cta {
+    position: relative;
+    display: inline-block;
+    padding: 18px 44px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #00E5C3, #7B61FF);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    letter-spacing: 0.2px;
+    animation: pulse-glow 2.4s infinite;
+    transition: transform 0.2s;
+  }
+
+  .btn-cta:hover { transform: scale(1.04); }
+
+  @keyframes pulse-glow {
+    0%   { box-shadow: 0 0 0 0 rgba(0,229,195,0.55); }
+    60%  { box-shadow: 0 0 0 18px rgba(0,229,195,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,229,195,0); }
+  }
+
+  .cta-link {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .cta-link:hover { color: var(--accent); }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 10px 5% 70px;
+    flex-wrap: wrap;
+  }
+
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #00E5C3, #7B61FF);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+  .section-title {
+    text-align: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    margin-bottom: 48px;
+    letter-spacing: -0.5px;
+  }
+
+  .cards-section { padding: 0 5% 80px; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 36px 30px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,195,0.07), transparent 70%);
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 48px rgba(0,229,195,0.1);
+  }
+
+  .card-icon {
+    width: 52px; height: 52px;
+    background: rgba(0,229,195,0.1);
+    border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .card-icon svg { width: 26px; height: 26px; }
+
+  .card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+
+  .card p { font-size: 0.92rem; color: var(--muted); line-height: 1.7; }
+
+  .for-section {
+    padding: 0 5% 80px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .for-box {
+    background: linear-gradient(135deg, rgba(0,229,195,0.06), rgba(123,97,255,0.06));
+    border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 24px;
+    padding: 48px 40px;
+    text-align: center;
+  }
+
+  .for-box h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: #fff;
+  }
+
+  .for-box p { font-size: 1rem; color: var(--muted); line-height: 1.75; max-width: 620px; margin: 0 auto; }
+
+  .highlight { color: var(--accent); font-weight: 500; }
+
+  .footer-cta {
+    text-align: center;
+    padding: 60px 5% 80px;
+  }
+
+  .footer-cta h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+  }
+
+  .footer-cta p { color: var(--muted); font-size: 0.95rem; margin-bottom: 36px; }
+
+  footer {
+    text-align: center;
+    padding: 20px 5% 36px;
+    font-size: 0.8rem;
+    color: rgba(138,144,162,0.5);
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+
+  @media (max-width: 640px) {
+    .stats { gap: 28px; }
+    .for-box { padding: 32px 22px; }
+    nav { padding: 18px 5%; }
+    .nav-badge { font-size: 0.62rem; padding: 4px 10px; max-width: 160px; text-align: center; line-height: 1.4; }
+    h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); }
+    .hero { padding: 60px 5% 50px; }
+  }
+
+  /* FLOATING WIDGETS */
+  .float-widgets {
+    position: fixed;
+    bottom: 28px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-end;
+  }
+
+  .float-btn {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+  }
+
+  .float-btn:hover { transform: scale(1.12) translateY(-2px); }
+  .float-btn svg { width: 28px; height: 28px; }
+
+  .float-btn.whatsapp {
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    box-shadow: 0 4px 20px rgba(37,211,102,0.35);
+  }
+  .float-btn.whatsapp:hover { box-shadow: 0 8px 30px rgba(37,211,102,0.55); }
+
+  .float-btn.telegram {
+    background: linear-gradient(135deg, #29B6F6, #0077B6);
+    box-shadow: 0 4px 20px rgba(41,182,246,0.35);
+  }
+  .float-btn.telegram:hover { box-shadow: 0 8px 30px rgba(41,182,246,0.55); }
+
+  .float-tooltip {
+    position: absolute;
+    right: 68px;
+    background: rgba(15,18,28,0.95);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    backdrop-filter: blur(8px);
+  }
+
+  .float-btn:hover .float-tooltip { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .float-btn { width: 50px; height: 50px; }
+    .float-btn svg { width: 24px; height: 24px; }
+    .float-widgets { bottom: 20px; right: 16px; gap: 12px; }
+    .float-tooltip { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="neural-bg"></canvas>
+
+<div class="wrapper">
+
+  <nav>
+    <div class="logo">Axon</div>
+    <div class="nav-badge">ИИ-ассистент для бизнеса</div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-tag"><span></span> Нейроассистент нового поколения</div>
+    <h1>Ваш бизнес работает&nbsp;—<br>даже когда вы&nbsp;спите</h1>
+    <p class="hero-sub">Axon берёт на себя всю рутину: отвечает клиентам, обрабатывает заявки и освобождает ваше время для роста бизнеса.</p>
+    <div class="cta-wrap">
+      <a href="https://wa.me/77066567765" target="_blank" class="btn-cta">Получить бесплатную демонстрацию</a>
+      <a href="https://t.me/karina_group01" target="_blank" class="cta-link">или напишите нам → t.me/karina_group01</a>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Работает без остановок</div></div>
+    <div class="stat"><div class="stat-num">3 ч</div><div class="stat-label">Экономит каждый день</div></div>
+    <div class="stat"><div class="stat-num">1 день</div><div class="stat-label">Запуск и интеграция</div></div>
+    <div class="stat"><div class="stat-num">×3</div><div class="stat-label">Эффективнее менеджера</div></div>
+  </div>
+
+  <section class="cards-section">
+    <h2 class="section-title">Почему выбирают <span style="background:linear-gradient(135deg,#00E5C3,#7B61FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Axon</span></h2>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </div>
+        <h3>Работает 24/7 без выходных</h3>
+        <p>Отвечает клиентам, обрабатывает заявки и напоминает о задачах — даже глубокой ночью и в праздники.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <h3>Экономит до 3 часов в день</h3>
+        <p>Автоматизирует переписку, отчёты и повторяющиеся операции — вы занимаетесь стратегией, а не рутиной.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#00E5C3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+        </div>
+        <h3>Интеграция за 1 день</h3>
+        <p>Подключается к Telegram, WhatsApp, сайту или CRM без программистов и сложных настроек.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="for-section">
+    <div class="for-box">
+      <h2>Для кого создан Axon?</h2>
+      <p>Для <span class="highlight">владельцев малого и среднего бизнеса</span>, которые тонут в операционке и хотят масштабироваться без найма новых сотрудников. Axon стоит <span class="highlight">дешевле одного менеджера</span> — и работает за троих, без отпусков, больничных и человеческого фактора.</p>
+    </div>
+  </section>
+
+  <section class="footer-cta">
+    <h2>Готовы освободить время<br>для роста?</h2>
+    <p>Запустим вашего нейроассистента уже завтра — бесплатная демонстрация без обязательств.</p>
+    <div class="cta-wrap">
+      <a href="https://wa.me/77066567765" target="_blank" class="btn-cta">Начать бесплатно →</a>
+      <a href="https://t.me/karina_group01" target="_blank" class="cta-link">t.me/karina_group01</a>
+    </div>
+  </section>
+
+  <footer>© 2026 Axon. Нейроассистент для предпринимателей.</footer>
+
+</div>
+
+<!-- Floating Widgets -->
+<div class="float-widgets">
+
+  <a href="https://t.me/karina_group01" target="_blank" class="float-btn telegram">
+    <span class="float-tooltip">Написать в Telegram</span>
+    <svg viewBox="0 0 24 24" fill="white">
+      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+    </svg>
+  </a>
+
+  <a href="https://wa.me/77066567765" target="_blank" class="float-btn whatsapp">
+    <span class="float-tooltip">Написать в WhatsApp</span>
+    <svg viewBox="0 0 24 24" fill="white">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+    </svg>
+  </a>
+
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('neural-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes = [];
+  const COUNT = 55, DIST = 160, SPEED = 0.4;
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initNodes(){
+    nodes = [];
+    for(let i=0;i<COUNT;i++){
+      nodes.push({
+        x: Math.random()*W, y: Math.random()*H,
+        vx: (Math.random()-0.5)*SPEED,
+        vy: (Math.random()-0.5)*SPEED,
+        r: Math.random()*2+1.2
+      });
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<DIST){
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x,nodes[i].y);
+          ctx.lineTo(nodes[j].x,nodes[j].y);
+          ctx.strokeStyle=`rgba(0,229,195,${(1-d/DIST)*0.45})`;
+          ctx.lineWidth=0.7;
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n=>{
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(0,229,195,0.65)';
+      ctx.fill();
+      n.x+=n.vx; n.y+=n.vy;
+      if(n.x<0||n.x>W) n.vx*=-1;
+      if(n.y<0||n.y>H) n.vy*=-1;
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize',()=>{ resize(); initNodes(); });
+  resize(); initNodes(); draw();
+})();
+</script>
+
+</body>
+</html>
